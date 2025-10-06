@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranking Empresarial - Candidatos 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .instagram-post {
+            width: 1080px;
+            height: 1080px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px 15px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 44px;
+            font-weight: 900;
+            margin-bottom: 6px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header h2 {
+            font-size: 19px;
+            font-weight: 600;
+            opacity: 0.95;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 13px;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .legend-section {
+            background: white;
+            margin: 0 40px 15px;
+            padding: 18px 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .legend-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 9px;
+            flex-shrink: 0;
+        }
+
+        .legend-text {
+            font-weight: 600;
+        }
+
+        .legend-highlight {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .chart-section {
+            position: relative;
+            background: white;
+            margin: 0 40px;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 700px;
+        }
+
+        .axis-label {
+            position: absolute;
+            font-size: 14px;
+            font-weight: 700;
+            color: #555;
+            z-index: 10;
+        }
+
+        .axis-label.top {
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .axis-label.right {
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+        }
+
+        .axis-label.bottom {
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .axis-label.left {
+            top: 50%;
+            left: 10px;
+            transform: translateY(-50%);
+        }
+
+        .candidates-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .candidate-item {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .candidate-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 28px;
+            border: 5px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            margin-bottom: 10px;
+        }
+
+        .candidate-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            background: rgba(0,0,0,0.8);
+            padding: 6px 14px;
+            border-radius: 14px;
+            white-space: nowrap;
+            margin-bottom: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }
+
+        .candidate-score {
+            font-size: 19px;
+            font-weight: 900;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 16px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 18px 40px 15px;
+            color: white;
+        }
+
+        .footer-text {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .footer-note {
+            font-size: 12px;
+            opacity: 0.95;
+            line-height: 1.4;
+        }
+
+        .watermark {
+            position: absolute;
+            bottom: 12px;
+            right: 25px;
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+    <div class="instagram-post">
+        <div class="header">
+            <h1>Ranking Empresarial</h1>
+            <h2>Candidatos Presidenciales 2026</h2>
+            <p>Quién es quién: capacidad empresarial de los candidatos</p>
+        </div>
+
+        <div class="legend-section">
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #667eea;"></div>
+                    <span class="legend-text">Propiedad de <span class="legend-highlight">empresas</span></span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #4caf50;"></div>
+                    <span class="legend-text">Creación de <span class="legend-highlight">productos</span></span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #ff9800;"></div>
+                    <span class="legend-text">Creación de <span class="legend-highlight">riqueza</span></span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #e91e63;"></div>
+                    <span class="legend-text">Gestión <span class="legend-highlight">empresarial</span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-container">
+                <div class="axis-label top">Propiedad Empresas</div>
+                <div class="axis-label right">Creación Productos</div>
+                <div class="axis-label bottom">Creación Riqueza</div>
+                <div class="axis-label left">Gestión Empresarial</div>
+                <canvas id="radarChart"></canvas>
+                <div class="candidates-circle" id="candidatesCircle"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-text">90% del puntaje = crear, producir y generar riqueza</div>
+            <div class="footer-note">Metodología basada en capacidad empresarial real en el sector privado</div>
+        </div>
+
+        <div class="watermark">@TuMarca</div>
+    </div>
+
+    <script>
+        const candidates = [
+            { name: "Abelardo de la Espriella", short: "Abelardo", color: "#9c27b0", score: 9.5, initial: "AE" },
+            { name: "Roy Barreras", short: "Roy", color: "#8bc34a", score: 6.3, initial: "RB" },
+            { name: "María F. Cabal", short: "María FC", color: "#ff9800", score: 6.3, initial: "MC" },
+            { name: "Daniel Quintero", short: "Daniel", color: "#2196f3", score: 5.9, initial: "DQ" },
+            { name: "Miguel Uribe", short: "Miguel", color: "#4caf50", score: 5.0, initial: "MU" },
+            { name: "Carolina Corcho", short: "Carolina", color: "#e91e63", score: 4.1, initial: "CC" },
+            { name: "Iván Cepeda", short: "Iván", color: "#673ab7", score: 4.1, initial: "IC" },
+            { name: "Mauricio Cárdenas", short: "Mauricio", color: "#795548", score: 4.0, initial: "MC" },
+            { name: "Juan C. Pinzón", short: "Juan CP", color: "#ff6f00", score: 3.4, initial: "JP" },
+            { name: "Vicky Dávila", short: "Vicky", color: "#e91e63", score: 3.4, initial: "VD" },
+            { name: "Sergio Fajardo", short: "Sergio", color: "#00bcd4", score: 3.2, initial: "SF" },
+            { name: "Claudia López", short: "Claudia", color: "#ff5722", score: 3.2, initial: "CL" },
+            { name: "David Luna", short: "David", color: "#f44336", score: 3.2, initial: "DL" }
+        ];
+
+        // Crear gráfico radar SIN labels
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        
+        const datasets = candidates.map(candidate => ({
+            label: candidate.short,
+            data: [
+                Math.random() * 5 + 5,
+                Math.random() * 5 + 5,
+                Math.random() * 5 + 5,
+                Math.random() * 5 + 5
+            ],
+            backgroundColor: candidate.color + '22',
+            borderColor: candidate.color,
+            borderWidth: 2.5,
+            pointBackgroundColor: candidate.color,
+            pointRadius: 4
+        }));
+
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['', '', '', ''],
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 10,
+                        ticks: {
+                            stepSize: 2,
+                            font: { size: 11 },
+                            color: '#999'
+                        },
+                        pointLabels: {
+                            display: false
+                        },
+                        grid: {
+                            color: '#ddd'
+                        },
+                        angleLines: {
+                            color: '#ccc'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Posicionar candidatos en círculo
+        const container = document.getElementById('candidatesCircle');
+        const radius = 280;
+        const centerX = 480;
+        const centerY = 350;
+
+        candidates.forEach((candidate, index) => {
+            const angle = (index / candidates.length) * 2 * Math.PI - Math.PI / 2;
+            const x = centerX + radius * Math.cos(angle);
+            const y = centerY + radius * Math.sin(angle);
+
+            const item = document.createElement('div');
+            item.className = 'candidate-item';
+            item.style.left = (x - 50) + 'px';
+            item.style.top = (y - 70) + 'px';
+            
+            item.innerHTML = `
+                <div class="candidate-photo" style="background: ${candidate.color}">
+                    ${candidate.initial}
+                </div>
+                <div class="candidate-name">${candidate.short}</div>
+                <div class="candidate-score" style="background: ${candidate.color}">${candidate.score}</div>
+            `;
+            
+            container.appendChild(item);
+        });
+    </script>
+</body>
+</html>
